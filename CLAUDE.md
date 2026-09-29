@@ -34,4 +34,7 @@ Brutalist black/white, 2px borders, Helvetica headings + AA00BusinessSystem body
 - Every round: `npx tsc --noEmit`, lint (once installed), `npm run build`. Report what was not verified.
 
 ## Git
-One-line imperative commit messages under ~60 chars. Pushing `main` deploys to Vercel, so don't push without B's OK.
+- Commit as B: author and committer `Basel <baselsamy1999@gmail.com>`. No Claude author, no `Co-Authored-By` or "Generated with Claude Code" trailers.
+- No branches or PRs. Push small commits straight to `main` once the work is planned, reviewed and verified. Rebase onto `origin/main` first.
+- One-line imperative commit messages under ~60 chars.
+- Pushing `main` deploys to Vercel.
