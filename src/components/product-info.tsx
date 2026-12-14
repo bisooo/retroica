@@ -24,6 +24,7 @@ interface ProductInfoProps {
     condition: number
     year: string
     stockStatus: string
+    showcase?: boolean
     rawMetadata?: Record<string, unknown>
     allPrices?: VariantPrice[]
   }
@@ -47,6 +48,9 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   const { addToCart, isLoading: cartLoading } = useCart()
   const [isAdding, setIsAdding] = useState(false)
 
+  // Showcase products come from a frozen snapshot while the backend is offline and can't be bought.
+  const canBuy = !!product.variantId && !product.showcase
+
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections((prev) => ({
       ...prev,
@@ -55,7 +59,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   }
 
   const handleAddToCart = async () => {
-    if (!product.variantId) {
+    if (!canBuy || !product.variantId) {
       console.error("[v0] No variant ID available for product")
       return
     }
@@ -69,7 +73,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   }
 
   const handleBuyNow = async () => {
-    if (!product.variantId) {
+    if (!canBuy || !product.variantId) {
       console.error("[v0] No variant ID available for product")
       return
     }
@@ -183,7 +187,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
 
         {/* Stock Status */}
         <div className="font-business text-sm text-black dark:text-white">
-          <span className="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+          <span className={`inline-block w-2 h-2 rounded-full mr-2 ${product.showcase ? "bg-gray-400" : "bg-green-500"}`}></span>
           {product.stockStatus}
         </div>
       </div>
@@ -213,7 +217,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
 
         {/* Stock Status - Mobile */}
         <div className="font-business text-sm text-black dark:text-white">
-          <span className="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+          <span className={`inline-block w-2 h-2 rounded-full mr-2 ${product.showcase ? "bg-gray-400" : "bg-green-500"}`}></span>
           {product.stockStatus}
         </div>
       </div>
@@ -222,18 +226,18 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       <div className="flex-shrink-0 space-y-3">
         <Button
           onClick={handleAddToCart}
-          disabled={isAdding || cartLoading || !product.variantId}
+          disabled={isAdding || cartLoading || !canBuy}
           className="w-full font-helvetica text-sm py-3 bg-black dark:bg-white text-white dark:text-black border-2 border-black dark:border-white hover:bg-gray-800 dark:hover:bg-gray-100"
         >
-          {isAdding ? "ADDING..." : "ADD TO CART"}
+          {product.showcase ? "NOT AVAILABLE" : isAdding ? "ADDING..." : "ADD TO CART"}
         </Button>
         <Button
           onClick={handleBuyNow}
-          disabled={isAdding || cartLoading || !product.variantId}
+          disabled={isAdding || cartLoading || !canBuy}
           variant="outline"
           className="w-full font-helvetica text-sm py-3 border-2 border-black dark:border-white hover:bg-gray-100 dark:hover:bg-gray-800 text-black dark:text-white bg-transparent"
         >
-          {isAdding ? "PROCESSING..." : "BUY NOW"}
+          {product.showcase ? "SHOWCASE ONLY" : isAdding ? "PROCESSING..." : "BUY NOW"}
         </Button>
         <Button
           onClick={handleShare}

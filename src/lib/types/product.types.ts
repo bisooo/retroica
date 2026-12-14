@@ -24,6 +24,8 @@ export interface MedusaProduct {
     condition?: string
     [key: string]: unknown
   }
+  /** Set on products served from the showcase snapshot while Medusa is offline. Not buyable. */
+  showcase?: boolean
 }
 
 export interface ProductCardData {

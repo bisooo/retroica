@@ -12,3 +12,12 @@ Reconstructed from commit messages only; no session notes existed, so "verified"
 - 2025-12-03: image transformation tuning (webp only, 31-day cache, fewer sizes).
 - 2026-03-01/02: search fix, spec info popups, product filters.
 - 2026-04-03: customer reviews from Supabase (built through v0; included debugging an RLS policy that blocked anonymous reads).
+
+## 2026-12-14: showcase mode while Medusa is offline
+The Railway backend was shut down, so grids were empty and product pages said "PRODUCT NOT FOUND".
+- Captured a snapshot of the real catalog (149 products, Etsy image URLs, specs, all currency prices, category/collection membership) from the Vercel production deployment of 2026-04-03, which still served its ISR pages with full data. Full image galleries for 27 products; the rest show their thumbnail only. Raw pages and the capture scripts are in the project files under `storefront-snapshot/`.
+- `src/lib/data/showcase.ts` + `showcase-snapshot.json`: the only fallback. `ProductService` serves it when Medusa is unreachable (network error, 5xx, or 404 from a host with no Medusa); other 4xx still return empty. Loaded with a dynamic import so it isn't in client bundles.
+- Showcase products are flagged `showcase: true`; the product page shows "SHOWCASE ONLY" and the cart buttons are disabled (rule 1: snapshot items may have sold).
+- Removed `mock-products.ts` (the old Contax T2 fallback in New Arrivals).
+- Fixed `/search?q=…` showing 0 products: the grid treated `q` as a metadata filter.
+- Verified: `npm run build` with the backend down (149 product pages prerendered from the snapshot), Playwright on home, /photo, /olympus-mju, product pages (desktop + 390px, light + dark), /search and the mobile search modal. With the local backend up: live products shown, no snapshot, unknown handles still "not found". tsc: 20 errors, down from 26, none new. Not verified: ESLint (not installed), a real Vercel deploy, and what the dead Railway URL actually returns (assumed DNS failure or 404).
