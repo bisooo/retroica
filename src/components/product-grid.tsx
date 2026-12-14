@@ -28,7 +28,7 @@ export default function ProductGrid({ products, filterCategory = 'PHOTO', filter
     // Get all multiselect filter params
     const params: Record<string, string[]> = {}
     searchParams.forEach((value, key) => {
-      if (!key.endsWith('_min') && !key.endsWith('_max') && key !== 'currency') {
+      if (!key.endsWith('_min') && !key.endsWith('_max') && key !== 'currency' && key !== 'q') {
         params[key] = value.split(',').filter(Boolean)
       }
     })
